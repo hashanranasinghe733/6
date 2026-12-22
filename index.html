@@ -97,7 +97,7 @@
             <div class="font-bold text-navy">Physical Class</div>
             <div class="text-xs text-slate-600 mt-1">Gurukula • Ruwana • Centrium — synced with your Student ID &amp; LMS account.</div>
           </div>
-          <div class="text-xs text-slate-500">සිංහල සහ ඉංග්‍රීසි මාධ්‍ය සහාය • Secured by Supabase Auth &amp; RLS.</div>
+          <div class="text-xs text-slate-500">සිංහල සහ ඉංග්‍රීසි මාධ්‍ය සහාය • Supabase Phone Auth &amp; RLS.</div>
         </div>
       </div>
     </section>
@@ -106,7 +106,7 @@
     <section id="view-register" class="hidden max-w-3xl mx-auto bg-white rounded-3xl p-6 sm:p-8 border border-blue-100 shadow-sm space-y-6">
       <div>
         <h2 class="text-2xl font-extrabold text-navy">Student Registration</h2>
-        <p class="text-sm text-slate-600 mt-1">ශිෂ්‍ය ලියාපදිංචිය — Create your account securely in Supabase.</p>
+        <p class="text-sm text-slate-600 mt-1">ශිෂ්‍ය ලියාපදිංචිය — Register with your Sri Lankan mobile/WhatsApp number (+94).</p>
       </div>
 
       <div class="grid sm:grid-cols-2 gap-3">
@@ -146,8 +146,8 @@
             <input id="regName" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" placeholder="e.g., Kasun Perera" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-navy mb-1">WhatsApp Number *</label>
-            <input id="regWhatsapp" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" placeholder="0771234567" />
+            <label class="block text-xs font-bold text-navy mb-1">WhatsApp / Mobile Number *</label>
+            <input id="regWhatsapp" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" placeholder="0707848316 or +94707848316" />
           </div>
         </div>
 
@@ -159,7 +159,7 @@
             </div>
             <div>
               <label class="block text-xs font-bold text-navy mb-1">Second Telephone Number</label>
-              <input id="regPhone2" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+              <input id="regPhone2" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" placeholder="0711234567" />
             </div>
           </div>
           <div>
@@ -181,6 +181,17 @@
 
         <button type="submit" id="regBtn" class="btn-grad text-white font-bold px-6 py-3 rounded-xl shadow">Complete Registration</button>
       </form>
+
+      <!-- SMS OTP Verification Box (shown when Supabase Phone confirmation is enabled) -->
+      <form id="otpVerifyForm" onsubmit="handleVerifyOtp(event)" class="hidden p-5 rounded-2xl bg-blue-50 border border-blue-200 space-y-3">
+        <div class="text-sm font-bold text-navy">Verify SMS OTP Code</div>
+        <p id="otpHint" class="text-xs text-slate-600">Enter the 6-digit verification code sent to your mobile number.</p>
+        <div class="flex flex-wrap gap-2">
+          <input id="otpToken" type="text" inputmode="numeric" maxlength="6" required class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm w-44 bg-white" placeholder="123456" />
+          <button type="submit" id="otpBtn" class="btn-grad text-white font-bold px-5 py-2 rounded-xl text-sm">Verify &amp; Activate Account</button>
+        </div>
+      </form>
+
       <div id="regResult" class="hidden p-4 rounded-2xl text-sm"></div>
     </section>
 
@@ -188,12 +199,12 @@
     <section id="view-login" class="hidden max-w-md mx-auto bg-white rounded-3xl p-7 border border-blue-100 shadow-sm space-y-5">
       <div>
         <h2 class="text-2xl font-extrabold text-navy">Student Login</h2>
-        <p class="text-xs text-slate-600 mt-1">Sign in with your registered WhatsApp number and password.</p>
+        <p class="text-xs text-slate-600 mt-1">Sign in with your Sri Lankan WhatsApp/mobile number (e.g., 0707848316) and password.</p>
       </div>
       <form onsubmit="handleStudentLogin(event)" class="space-y-4">
         <div>
-          <label class="block text-xs font-bold text-navy mb-1">WhatsApp Number</label>
-          <input id="loginPhone" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" placeholder="0771234567" />
+          <label class="block text-xs font-bold text-navy mb-1">WhatsApp / Mobile Number</label>
+          <input id="loginPhone" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" placeholder="0707848316 or +94707848316" />
         </div>
         <div>
           <label class="block text-xs font-bold text-navy mb-1">Password</label>
@@ -270,10 +281,10 @@
   <script type="module">
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-    // Paste your real Supabase Project URL and anon key here (or via ?sb_url=...&sb_key=... for quick testing)
+    // Replace these with your existing Supabase Project URL and public anon/publishable key
     const params = new URLSearchParams(window.location.search);
-    const SUPABASE_URL = (params.get('sb_url') || 'https://kptvkeoykdrmwlmiticn.supabase.co').trim();
-    const SUPABASE_ANON_KEY = (params.get('sb_key') || 'sb_publishable_NU8Hj3t2BngvBUTQjqDdSg_j7su_gbc').trim();
+    const SUPABASE_URL = (params.get('sb_url') || 'https://YOUR-PROJECT-ID.supabase.co').trim();
+    const SUPABASE_ANON_KEY = (params.get('sb_key') || 'YOUR-SUPABASE-ANON-KEY').trim();
 
     const isSupabaseConfigured =
       SUPABASE_URL.startsWith('https://') &&
@@ -286,12 +297,48 @@
     let currentSession = null;
     let currentUserRole = null;
     let currentProfile = null;
+    let pendingRegistration = null;
     let regMode = 'online';
     let studentTab = 'overview';
     let adminTab = 'payments';
 
-    const normalizePhone = (phone) => phone.replace(/[^0-9]/g, '');
-    const phoneToEmail = (phone) => `${normalizePhone(phone)}@student.bshashan.lk`;
+    /**
+     * Converts Sri Lankan mobile numbers to E.164 international format (+947XXXXXXXX).
+     * Accepts: 0707848316, 707848316, 94707848316, +94707848316 (with spaces/dashes).
+     */
+    function normalizeSriLankanPhone(rawInput) {
+      const cleaned = String(rawInput || '').replace(/[\s()-]/g, '');
+      let national = cleaned;
+
+      if (cleaned.startsWith('+94')) {
+        national = cleaned.slice(3);
+      } else if (cleaned.startsWith('94')) {
+        national = cleaned.slice(2);
+      } else if (cleaned.startsWith('0')) {
+        national = cleaned.slice(1);
+      }
+
+      if (!/^7\d{8}$/.test(national)) {
+        return null;
+      }
+      return `+94${national}`;
+    }
+
+    function formatAuthError(err, fallback) {
+      const raw = err?.message || fallback;
+      const lower = raw.toLowerCase();
+      if (lower.includes('phone provider') || lower.includes('sms') || lower.includes('unsupported phone')) {
+        return 'Phone sign-in/SMS is not configured in Supabase Auth yet. Enable Phone Provider & SMS OTP in Supabase Dashboard.';
+      }
+      if (lower.includes('already registered') || lower.includes('already exists')) {
+        return 'This mobile number is already registered. Try signing in instead.';
+      }
+      if (lower.includes('invalid login credentials')) {
+        return 'Invalid mobile number or password.';
+      }
+      return raw;
+    }
+
     const makeStudentCode = (year, type) => `BS-${year}-${type === 'online' ? 'ON' : 'PH'}-${Math.floor(1000 + Math.random() * 9000)}`;
 
     function toast(msg) {
@@ -299,7 +346,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window._t);
-      window._t = setTimeout(() => el.classList.add('hidden'), 3500);
+      window._t = setTimeout(() => el.classList.add('hidden'), 3800);
     }
 
     function showRegBox(isError, html) {
@@ -307,6 +354,39 @@
       res.classList.remove('hidden');
       res.className = `p-4 rounded-2xl text-sm border ${isError ? 'bg-rose-50 border-rose-200 text-rose-950' : 'bg-emerald-50 border-emerald-200 text-emerald-950'}`;
       res.innerHTML = html;
+    }
+
+    async function upsertStudentRecords(userId, regData) {
+      let instituteId = null;
+      if (regData.class_type === 'physical' && regData.institute_name) {
+        const { data: instRow } = await supabase
+          .from('institutes')
+          .select('id')
+          .eq('name', regData.institute_name)
+          .maybeSingle();
+        instituteId = instRow?.id || null;
+      }
+
+      const { error: userErr } = await supabase
+        .from('users')
+        .upsert({ id: userId, role: 'student', is_active: true }, { onConflict: 'id' });
+      if (userErr) throw userErr;
+
+      const { error: profErr } = await supabase
+        .from('student_profiles')
+        .upsert({
+          user_id: userId,
+          student_code: regData.student_code,
+          full_name: regData.full_name,
+          parent_name: regData.parent_name || null,
+          home_address: regData.home_address || null,
+          whatsapp_number: regData.whatsapp_number,
+          secondary_phone: regData.secondary_phone || null,
+          class_type: regData.class_type,
+          al_year: regData.al_year,
+          institute_id: instituteId
+        }, { onConflict: 'user_id' });
+      if (profErr) throw profErr;
     }
 
     async function refreshSession() {
@@ -379,71 +459,74 @@
         return toast('Passwords do not match.');
       }
 
-      const whatsapp = normalizePhone(document.getElementById('regWhatsapp').value.trim());
-      if (whatsapp.length < 9) {
-        showRegBox(true, 'Enter a valid WhatsApp phone number.');
-        return toast('Invalid WhatsApp number.');
+      const phone = normalizeSriLankanPhone(document.getElementById('regWhatsapp').value.trim());
+      if (!phone) {
+        const msg = 'Enter a valid Sri Lankan mobile number (e.g., 0707848316 or +94707848316).';
+        showRegBox(true, msg);
+        return toast(msg);
       }
+
+      const secondaryRaw = document.getElementById('regPhone2').value.trim();
+      const secondaryPhone = regMode === 'online' && secondaryRaw
+        ? (normalizeSriLankanPhone(secondaryRaw) || secondaryRaw)
+        : '';
 
       const year = document.getElementById('regYear').value;
       const fullName = document.getElementById('regName').value.trim();
       const instituteName = regMode === 'physical' ? document.getElementById('regInstitute').value : '';
       const studentCode = makeStudentCode(year, regMode);
-      const email = phoneToEmail(whatsapp);
+
+      const metadata = {
+        role: 'student',
+        student_code: studentCode,
+        full_name: fullName,
+        parent_name: regMode === 'online' ? document.getElementById('regParent').value.trim() : '',
+        home_address: regMode === 'online' ? document.getElementById('regAddress').value.trim() : '',
+        whatsapp_number: phone,
+        secondary_phone: secondaryPhone,
+        class_type: regMode,
+        al_year: year,
+        institute_name: instituteName
+      };
+
       const btn = document.getElementById('regBtn');
       btn.disabled = true;
 
       try {
         const { data: authData, error: authErr } = await supabase.auth.signUp({
-          email,
+          phone,
           password: p1,
           options: {
-            data: {
-              role: 'student',
-              student_code: studentCode,
-              full_name: fullName,
-              parent_name: regMode === 'online' ? document.getElementById('regParent').value.trim() : '',
-              home_address: regMode === 'online' ? document.getElementById('regAddress').value.trim() : '',
-              whatsapp_number: whatsapp,
-              secondary_phone: regMode === 'online' ? document.getElementById('regPhone2').value.trim() : '',
-              class_type: regMode,
-              al_year: year,
-              institute_name: instituteName
-            }
+            channel: 'sms',
+            data: metadata
           }
         });
         if (authErr) throw authErr;
-        if (!authData.user) throw new Error('Signup returned no user. Check Supabase Auth settings.');
+        if (!authData.user) throw new Error('Registration did not return a user account.');
+
+        pendingRegistration = { userId: authData.user.id, phone, metadata };
 
         if (authData.session) {
-          let instituteId = null;
-          if (regMode === 'physical') {
-            const { data: instRow } = await supabase.from('institutes').select('id').eq('name', instituteName).maybeSingle();
-            instituteId = instRow?.id || null;
-          }
-          await supabase.from('users').upsert({ id: authData.user.id, role: 'student', is_active: true });
-          await supabase.from('student_profiles').upsert({
-            user_id: authData.user.id,
-            student_code: studentCode,
-            full_name: fullName,
-            parent_name: regMode === 'online' ? document.getElementById('regParent').value.trim() || null : null,
-            home_address: regMode === 'online' ? document.getElementById('regAddress').value.trim() || null : null,
-            whatsapp_number: whatsapp,
-            secondary_phone: regMode === 'online' ? document.getElementById('regPhone2').value.trim() || null : null,
-            class_type: regMode,
-            al_year: year,
-            institute_id: instituteId
-          }, { onConflict: 'user_id' });
+          await upsertStudentRecords(authData.user.id, metadata);
+          document.getElementById('otpVerifyForm').classList.add('hidden');
+          showRegBox(
+            false,
+            `<strong>Registration Successful!</strong> Student ID: <code>${studentCode}</code> • Phone: <strong>${phone}</strong>. You are signed in.`
+          );
+          document.getElementById('regForm').reset();
+          await refreshSession();
+          toast('Registered with Supabase Phone Auth!');
+        } else {
+          document.getElementById('otpHint').textContent = `Enter the 6-digit SMS OTP sent to ${phone} to complete registration.`;
+          document.getElementById('otpVerifyForm').classList.remove('hidden');
+          showRegBox(
+            false,
+            `<strong>OTP Required:</strong> We started registration for <strong>${phone}</strong> (Student ID: <code>${studentCode}</code>). Verify the SMS OTP below to activate your account.`
+          );
+          toast('SMS OTP sent.');
         }
-
-        showRegBox(
-          false,
-          `<strong>Registration Successful!</strong> Student ID: <code>${studentCode}</code>. Sign in with <strong>${whatsapp}</strong>.`
-        );
-        document.getElementById('regForm').reset();
-        toast('Registered in Supabase!');
       } catch (err) {
-        const msg = err?.message || 'Registration failed.';
+        const msg = formatAuthError(err, 'Registration failed.');
         showRegBox(true, `<strong>Registration Failed:</strong> ${msg}`);
         toast(msg);
       } finally {
@@ -451,13 +534,56 @@
       }
     };
 
+    window.handleVerifyOtp = async (e) => {
+      e.preventDefault();
+      if (!supabase || !pendingRegistration) return toast('No pending phone registration found.');
+
+      const token = document.getElementById('otpToken').value.trim();
+      const otpBtn = document.getElementById('otpBtn');
+      otpBtn.disabled = true;
+
+      try {
+        const { data: otpData, error: otpErr } = await supabase.auth.verifyOtp({
+          phone: pendingRegistration.phone,
+          token,
+          type: 'sms'
+        });
+        if (otpErr) throw otpErr;
+
+        const userId = otpData.user?.id || pendingRegistration.userId;
+        await upsertStudentRecords(userId, pendingRegistration.metadata);
+
+        document.getElementById('otpVerifyForm').classList.add('hidden');
+        document.getElementById('regForm').reset();
+        showRegBox(
+          false,
+          `<strong>Phone Verified!</strong> Student ID: <code>${pendingRegistration.metadata.student_code}</code> is now active.`
+        );
+        pendingRegistration = null;
+        await refreshSession();
+        toast('OTP verified and profile saved!');
+      } catch (err) {
+        const msg = formatAuthError(err, 'OTP verification failed.');
+        showRegBox(true, `<strong>OTP Error:</strong> ${msg}`);
+        toast(msg);
+      } finally {
+        otpBtn.disabled = false;
+      }
+    };
+
     window.handleStudentLogin = async (e) => {
       e.preventDefault();
       if (!supabase) return toast('Set SUPABASE_URL and SUPABASE_ANON_KEY in index.html first.');
-      const phone = document.getElementById('loginPhone').value.trim();
+
+      const phone = normalizeSriLankanPhone(document.getElementById('loginPhone').value.trim());
+      if (!phone) {
+        return toast('Enter a valid Sri Lankan mobile number (e.g., 0707848316 or +94707848316).');
+      }
+
       const password = document.getElementById('loginPass').value;
-      const { error } = await supabase.auth.signInWithPassword({ email: phoneToEmail(phone), password });
-      if (error) return toast(error.message);
+      const { error } = await supabase.auth.signInWithPassword({ phone, password });
+      if (error) return toast(formatAuthError(error, 'Student login failed.'));
+
       await refreshSession();
       window.switchView('student');
     };
@@ -468,7 +594,8 @@
       const email = document.getElementById('adminEmail').value.trim();
       const password = document.getElementById('adminPass').value;
       const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) return toast(error.message);
+      if (error) return toast(formatAuthError(error, 'Admin login failed.'));
+
       await refreshSession();
       if (currentUserRole !== 'admin') {
         await supabase.auth.signOut();
@@ -479,6 +606,7 @@
 
     window.logout = async () => {
       if (supabase) await supabase.auth.signOut();
+      pendingRegistration = null;
       await refreshSession();
       window.switchView('home');
       toast('Signed out.');
@@ -501,6 +629,7 @@
       document.getElementById('studentMeta').innerHTML = `
         <div class="font-bold text-navy">${currentProfile?.full_name || 'Student'}</div>
         <div>ID: <code>${currentProfile?.student_code || '-'}</code></div>
+        <div>Phone: <code>${currentProfile?.whatsapp_number || currentSession.user.phone || '-'}</code></div>
         <div>A/L ${currentProfile?.al_year || ''} • ${(currentProfile?.class_type || '').toUpperCase()}</div>
       `;
 
