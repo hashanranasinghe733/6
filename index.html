@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BS – HASHAN RANASINGHE | A/L Business Studies LMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#0a2540',
+            royal: '#1d4ed8',
+            ice: '#eff6ff',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .hero-grad { background: linear-gradient(135deg, #0a2540 0%, #1e3a8a 55%, #1d4ed8 100%); }
+    .btn-grad { background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%); }
+    .btn-grad:hover { background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%); }
+  </style>
+</head>
+<body class="bg-ice text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Live Supabase Connection Bar -->
+  <div id="envStatus" class="bg-blue-50 border-b border-blue-200 text-navy text-xs px-4 py-2 text-center font-medium">
+    Connecting to Supabase...
+  </div>
+
+  <!-- Navigation -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-blue-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <button onclick="switchView('home')" class="flex items-center gap-3 text-left">
+        <div class="w-10 h-10 rounded-xl hero-grad text-white font-bold flex items-center justify-center shadow">BS</div>
+        <div>
+          <div class="font-extrabold text-navy tracking-tight text-sm sm:text-base leading-none">BS – HASHAN RANASINGHE</div>
+          <div class="text-[11px] font-semibold text-royal tracking-wider mt-0.5">BUSINESS STUDIES • A/L SRI LANKA</div>
+        </div>
+      </button>
+
+      <nav class="hidden lg:flex items-center gap-1 text-sm font-medium">
+        <button onclick="switchView('home')" class="px-3 py-2 rounded-lg hover:bg-blue-50 text-navy">Home</button>
+        <button onclick="switchView('register')" class="px-3 py-2 rounded-lg hover:bg-blue-50 text-navy">Register</button>
+        <button onclick="switchView('login')" class="px-3 py-2 rounded-lg hover:bg-blue-50 text-navy">Student Login</button>
+        <button onclick="switchView('student')" class="px-3 py-2 rounded-lg hover:bg-blue-50 text-navy">Student LMS</button>
+        <button onclick="switchView('admin-login')" class="px-3 py-2 rounded-lg hover:bg-blue-50 text-navy">Admin</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <span id="sessionBadge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-navy">Guest</span>
+        <button onclick="switchView('register')" class="btn-grad text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm">Enroll Now</button>
+        <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-lg border border-blue-200 text-navy" aria-label="Menu">☰</button>
+      </div>
+    </div>
+    <div id="mobileMenu" class="hidden lg:hidden border-t border-blue-100 bg-white px-4 py-3 space-y-1 text-sm">
+      <button onclick="switchView('home')" class="block w-full text-left py-2 px-3 rounded-lg hover:bg-blue-50">Home</button>
+      <button onclick="switchView('register')" class="block w-full text-left py-2 px-3 rounded-lg hover:bg-blue-50">Student Registration</button>
+      <button onclick="switchView('login')" class="block w-full text-left py-2 px-3 rounded-lg hover:bg-blue-50">Student Login</button>
+      <button onclick="switchView('student')" class="block w-full text-left py-2 px-3 rounded-lg hover:bg-blue-50">Student Dashboard</button>
+      <button onclick="switchView('admin-login')" class="block w-full text-left py-2 px-3 rounded-lg hover:bg-blue-50">Admin Portal</button>
+    </div>
+  </header>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-navy text-white text-sm px-4 py-3 rounded-xl shadow-xl border border-blue-400/30"></div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
+    <!-- 1. HOMEPAGE -->
+    <section id="view-home" class="space-y-8">
+      <div class="hero-grad rounded-3xl text-white p-7 sm:p-12 shadow-xl grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-blue-100 text-xs font-semibold tracking-wide">
+            2027 • 2028 • 2029 A/L Cohorts • Online &amp; Physical
+          </span>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">BS – HASHAN RANASINGHE</h1>
+          <p class="text-blue-100 font-semibold tracking-widest text-sm sm:text-base">ADVANCED LEVEL BUSINESS STUDIES</p>
+          <p class="text-lg sm:text-xl text-white/95 font-medium">Learn Smart. Think Business. Achieve Excellence.</p>
+          <p class="text-sm text-blue-100/90 max-w-2xl">
+            Structured theory, exam-focused revision, Tute PDFs, and written paper marking for Online students and Physical batches at <strong>Gurukula</strong>, <strong>Ruwana</strong>, and <strong>Centrium</strong>.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button onclick="switchView('register')" class="bg-white text-navy font-bold px-5 py-3 rounded-xl shadow hover:bg-blue-50">Student Registration</button>
+            <button onclick="switchView('login')" class="bg-white/15 border border-white/30 text-white font-semibold px-5 py-3 rounded-xl hover:bg-white/25">Student Login</button>
+          </div>
+        </div>
+        <div class="lg:col-span-5 bg-white text-slate-900 rounded-2xl p-6 shadow-lg space-y-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-royal">Class Pathways</div>
+          <div class="p-4 rounded-xl bg-ice border border-blue-100">
+            <div class="font-bold text-navy">Online Class</div>
+            <div class="text-xs text-slate-600 mt-1">Monthly Packs, Lesson Packs, digital Tutes &amp; private paper uploads.</div>
+          </div>
+          <div class="p-4 rounded-xl bg-ice border border-blue-100">
+            <div class="font-bold text-navy">Physical Class</div>
+            <div class="text-xs text-slate-600 mt-1">Gurukula • Ruwana • Centrium — synced with your Student ID &amp; LMS account.</div>
+          </div>
+          <div class="text-xs text-slate-500">සිංහල සහ ඉංග්‍රීසි මාධ්‍ය සහාය • Secured by Supabase Auth &amp; RLS.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. STUDENT REGISTRATION -->
+    <section id="view-register" class="hidden max-w-3xl mx-auto bg-white rounded-3xl p-6 sm:p-8 border border-blue-100 shadow-sm space-y-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-navy">Student Registration</h2>
+        <p class="text-sm text-slate-600 mt-1">ශිෂ්‍ය ලියාපදිංචිය — Create your account securely in Supabase.</p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-3">
+        <button type="button" id="mode-online" onclick="setRegMode('online')" class="p-4 rounded-2xl border-2 border-royal bg-blue-50 text-left">
+          <div class="font-bold text-navy">1. ONLINE CLASS</div>
+          <div class="text-xs text-slate-600">Guardian &amp; address required</div>
+        </button>
+        <button type="button" id="mode-physical" onclick="setRegMode('physical')" class="p-4 rounded-2xl border-2 border-slate-200 bg-white text-left">
+          <div class="font-bold text-navy">2. PHYSICAL CLASS</div>
+          <div class="text-xs text-slate-600">Gurukula, Ruwana, or Centrium</div>
+        </button>
+      </div>
+
+      <form id="regForm" onsubmit="handleRegister(event)" class="space-y-4">
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1">A/L Year</label>
+            <select id="regYear" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+              <option value="2027">2027</option>
+              <option value="2028">2028</option>
+              <option value="2029">2029</option>
+            </select>
+          </div>
+          <div id="instituteWrap" class="hidden">
+            <label class="block text-xs font-bold text-navy mb-1">Institute</label>
+            <select id="regInstitute" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+              <option value="Gurukula">Gurukula</option>
+              <option value="Ruwana">Ruwana</option>
+              <option value="Centrium">Centrium</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1">Student Full Name *</label>
+            <input id="regName" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" placeholder="e.g., Kasun Perera" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1">WhatsApp Number *</label>
+            <input id="regWhatsapp" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" placeholder="0771234567" />
+          </div>
+        </div>
+
+        <div id="onlineFields" class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-navy mb-1">Parent / Guardian Name</label>
+              <input id="regParent" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-navy mb-1">Second Telephone Number</label>
+              <input id="regPhone2" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1">Home Address</label>
+            <input id="regAddress" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1">Password (min 6 characters for Supabase Auth) *</label>
+            <input id="regPass" type="password" minlength="6" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" placeholder="••••••" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1">Confirm Password *</label>
+            <input id="regPass2" type="password" minlength="6" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" placeholder="••••••" />
+          </div>
+        </div>
+
+        <button type="submit" id="regBtn" class="btn-grad text-white font-bold px-6 py-3 rounded-xl shadow">Complete Registration</button>
+      </form>
+      <div id="regResult" class="hidden p-4 rounded-2xl text-sm"></div>
+    </section>
+
+    <!-- 3. STUDENT LOGIN -->
+    <section id="view-login" class="hidden max-w-md mx-auto bg-white rounded-3xl p-7 border border-blue-100 shadow-sm space-y-5">
+      <div>
+        <h2 class="text-2xl font-extrabold text-navy">Student Login</h2>
+        <p class="text-xs text-slate-600 mt-1">Sign in with your registered WhatsApp number and password.</p>
+      </div>
+      <form onsubmit="handleStudentLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-navy mb-1">WhatsApp Number</label>
+          <input id="loginPhone" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" placeholder="0771234567" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-navy mb-1">Password</label>
+          <input id="loginPass" type="password" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+        </div>
+        <button type="submit" class="w-full btn-grad text-white font-bold py-3 rounded-xl shadow">Sign In</button>
+      </form>
+    </section>
+
+    <!-- 4. STUDENT DASHBOARD -->
+    <section id="view-student" class="hidden space-y-6">
+      <div id="studentGate" class="bg-white rounded-2xl p-6 border border-blue-100 text-center space-y-3">
+        <p class="text-navy font-bold">Please sign in as a student to access your dashboard.</p>
+        <button onclick="switchView('login')" class="btn-grad text-white text-sm font-semibold px-5 py-2.5 rounded-xl">Go to Student Login</button>
+      </div>
+
+      <div id="studentApp" class="hidden grid lg:grid-cols-12 gap-6">
+        <aside class="lg:col-span-3 bg-white rounded-2xl p-4 border border-blue-100 h-fit space-y-1">
+          <div id="studentMeta" class="p-3 rounded-xl bg-ice mb-3 text-xs space-y-1"></div>
+          <button onclick="setStudentTab('overview')" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-blue-50">Overview</button>
+          <button onclick="setStudentTab('monthly-pack')" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-blue-50">1. Monthly Pack</button>
+          <button onclick="setStudentTab('lesson-pack')" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-blue-50">2. Lesson Pack</button>
+          <button onclick="setStudentTab('tute-pdf')" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-blue-50">3. Tute PDF</button>
+          <button onclick="setStudentTab('papers')" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-blue-50">4. Written Papers</button>
+          <button onclick="setStudentTab('notifications')" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-blue-50">5. Notifications</button>
+          <button onclick="logout()" class="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-rose-700 hover:bg-rose-50 mt-2">Logout</button>
+        </aside>
+        <div id="studentContent" class="lg:col-span-9 space-y-5"></div>
+      </div>
+    </section>
+
+    <!-- 5. ADMIN LOGIN -->
+    <section id="view-admin-login" class="hidden max-w-md mx-auto bg-white rounded-3xl p-7 border border-blue-100 shadow-sm space-y-5">
+      <div>
+        <h2 class="text-2xl font-extrabold text-navy">Admin Login</h2>
+        <p class="text-xs text-slate-600 mt-1">Sign in using your Supabase Admin email and password.</p>
+      </div>
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-navy mb-1">Admin Email</label>
+          <input id="adminEmail" type="email" required placeholder="admin@bshashan.lk" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-navy mb-1">Password</label>
+          <input id="adminPass" type="password" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+        </div>
+        <button type="submit" class="w-full hero-grad text-white font-bold py-3 rounded-xl shadow">Open Admin Dashboard</button>
+      </form>
+    </section>
+
+    <!-- 6. ADMIN DASHBOARD -->
+    <section id="view-admin" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl p-5 border border-blue-100">
+        <div>
+          <h2 class="text-xl font-extrabold text-navy">Admin Control Center</h2>
+          <p class="text-xs text-slate-500">Live Supabase Database • RLS-Enforced Admin Access</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setAdminTab('students')" class="px-3 py-2 rounded-lg bg-ice text-navy text-xs font-bold">Students</button>
+          <button onclick="setAdminTab('payments')" class="px-3 py-2 rounded-lg bg-ice text-navy text-xs font-bold">Payments</button>
+          <button onclick="setAdminTab('papers')" class="px-3 py-2 rounded-lg bg-ice text-navy text-xs font-bold">Papers</button>
+          <button onclick="setAdminTab('notify')" class="px-3 py-2 rounded-lg bg-ice text-navy text-xs font-bold">Notify</button>
+          <button onclick="logout()" class="px-3 py-2 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">Logout</button>
+        </div>
+      </div>
+      <div id="adminContent" class="space-y-5"></div>
+    </section>
+  </main>
+
+  <footer class="bg-navy text-blue-100 text-xs py-6 px-4 text-center">
+    BS – HASHAN RANASINGHE • Advanced Level Business Studies LMS • Sri Lanka
+  </footer>
+
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    // Paste your real Supabase Project URL and anon key here (or via ?sb_url=...&sb_key=... for quick testing)
+    const params = new URLSearchParams(window.location.search);
+    const SUPABASE_URL = (params.get('sb_url') || 'https://YOUR-PROJECT-ID.supabase.co').trim();
+    const SUPABASE_ANON_KEY = (params.get('sb_key') || 'YOUR-SUPABASE-ANON-KEY').trim();
+
+    const isSupabaseConfigured =
+      SUPABASE_URL.startsWith('https://') &&
+      !SUPABASE_URL.includes('YOUR-PROJECT-ID') &&
+      SUPABASE_ANON_KEY.length > 20 &&
+      !SUPABASE_ANON_KEY.includes('YOUR-SUPABASE');
+
+    const supabase = isSupabaseConfigured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    let currentSession = null;
+    let currentUserRole = null;
+    let currentProfile = null;
+    let regMode = 'online';
+    let studentTab = 'overview';
+    let adminTab = 'payments';
+
+    const normalizePhone = (phone) => phone.replace(/[^0-9]/g, '');
+    const phoneToEmail = (phone) => `${normalizePhone(phone)}@student.bshashan.lk`;
+    const makeStudentCode = (year, type) => `BS-${year}-${type === 'online' ? 'ON' : 'PH'}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.add('hidden'), 3500);
+    }
+
+    function showRegBox(isError, html) {
+      const res = document.getElementById('regResult');
+      res.classList.remove('hidden');
+      res.className = `p-4 rounded-2xl text-sm border ${isError ? 'bg-rose-50 border-rose-200 text-rose-950' : 'bg-emerald-50 border-emerald-200 text-emerald-950'}`;
+      res.innerHTML = html;
+    }
+
+    async function refreshSession() {
+      const statusEl = document.getElementById('envStatus');
+      if (!isSupabaseConfigured || !supabase) {
+        statusEl.textContent = 'Setup Required: Replace SUPABASE_URL and SUPABASE_ANON_KEY in index.html (Supabase → Settings → API).';
+        statusEl.className = 'bg-blue-50 border-b border-blue-200 text-navy text-xs px-4 py-2 text-center font-semibold';
+        return;
+      }
+
+      const { data: { session } } = await supabase.auth.getSession();
+      currentSession = session;
+
+      if (!session) {
+        currentUserRole = null;
+        currentProfile = null;
+        statusEl.textContent = 'Connected to Supabase • Ready to Sign In';
+        statusEl.className = 'bg-emerald-50 border-b border-emerald-200 text-emerald-900 text-xs px-4 py-2 text-center font-medium';
+        document.getElementById('sessionBadge').textContent = 'Guest';
+        return;
+      }
+
+      const { data: userRow } = await supabase.from('users').select('role, is_active').eq('id', session.user.id).maybeSingle();
+      currentUserRole = userRow?.role || 'student';
+
+      if (currentUserRole === 'student') {
+        const { data: sp } = await supabase.from('student_profiles').select('*').eq('user_id', session.user.id).maybeSingle();
+        currentProfile = sp;
+        document.getElementById('sessionBadge').textContent = sp ? `${sp.full_name} (${sp.student_code})` : 'Student';
+      } else {
+        document.getElementById('sessionBadge').textContent = 'Admin';
+      }
+
+      statusEl.textContent = `Connected to Supabase • Logged in as ${currentUserRole.toUpperCase()}`;
+      statusEl.className = 'bg-emerald-50 border-b border-emerald-200 text-emerald-900 text-xs px-4 py-2 text-center font-medium';
+    }
+
+    window.toggleMobileMenu = () => document.getElementById('mobileMenu').classList.toggle('hidden');
+
+    window.switchView = async (view) => {
+      document.getElementById('mobileMenu').classList.add('hidden');
+      ['home','register','login','student','admin-login','admin'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
+      });
+      await refreshSession();
+      if (view === 'student') renderStudent();
+      if (view === 'admin') renderAdmin();
+    };
+
+    window.setRegMode = (mode) => {
+      regMode = mode;
+      document.getElementById('mode-online').className = `p-4 rounded-2xl border-2 text-left ${mode === 'online' ? 'border-royal bg-blue-50' : 'border-slate-200 bg-white'}`;
+      document.getElementById('mode-physical').className = `p-4 rounded-2xl border-2 text-left ${mode === 'physical' ? 'border-royal bg-blue-50' : 'border-slate-200 bg-white'}`;
+      document.getElementById('onlineFields').classList.toggle('hidden', mode !== 'online');
+      document.getElementById('instituteWrap').classList.toggle('hidden', mode !== 'physical');
+    };
+
+    window.handleRegister = async (e) => {
+      e.preventDefault();
+      if (!isSupabaseConfigured || !supabase) {
+        const msg = 'Set SUPABASE_URL and SUPABASE_ANON_KEY in index.html first.';
+        showRegBox(true, msg);
+        return toast(msg);
+      }
+
+      const p1 = document.getElementById('regPass').value;
+      const p2 = document.getElementById('regPass2').value;
+      if (p1 !== p2) {
+        showRegBox(true, 'Passwords do not match.');
+        return toast('Passwords do not match.');
+      }
+
+      const whatsapp = normalizePhone(document.getElementById('regWhatsapp').value.trim());
+      if (whatsapp.length < 9) {
+        showRegBox(true, 'Enter a valid WhatsApp phone number.');
+        return toast('Invalid WhatsApp number.');
+      }
+
+      const year = document.getElementById('regYear').value;
+      const fullName = document.getElementById('regName').value.trim();
+      const instituteName = regMode === 'physical' ? document.getElementById('regInstitute').value : '';
+      const studentCode = makeStudentCode(year, regMode);
+      const email = phoneToEmail(whatsapp);
+      const btn = document.getElementById('regBtn');
+      btn.disabled = true;
+
+      try {
+        const { data: authData, error: authErr } = await supabase.auth.signUp({
+          email,
+          password: p1,
+          options: {
+            data: {
+              role: 'student',
+              student_code: studentCode,
+              full_name: fullName,
+              parent_name: regMode === 'online' ? document.getElementById('regParent').value.trim() : '',
+              home_address: regMode === 'online' ? document.getElementById('regAddress').value.trim() : '',
+              whatsapp_number: whatsapp,
+              secondary_phone: regMode === 'online' ? document.getElementById('regPhone2').value.trim() : '',
+              class_type: regMode,
+              al_year: year,
+              institute_name: instituteName
+            }
+          }
+        });
+        if (authErr) throw authErr;
+        if (!authData.user) throw new Error('Signup returned no user. Check Supabase Auth settings.');
+
+        if (authData.session) {
+          let instituteId = null;
+          if (regMode === 'physical') {
+            const { data: instRow } = await supabase.from('institutes').select('id').eq('name', instituteName).maybeSingle();
+            instituteId = instRow?.id || null;
+          }
+          await supabase.from('users').upsert({ id: authData.user.id, role: 'student', is_active: true });
+          await supabase.from('student_profiles').upsert({
+            user_id: authData.user.id,
+            student_code: studentCode,
+            full_name: fullName,
+            parent_name: regMode === 'online' ? document.getElementById('regParent').value.trim() || null : null,
+            home_address: regMode === 'online' ? document.getElementById('regAddress').value.trim() || null : null,
+            whatsapp_number: whatsapp,
+            secondary_phone: regMode === 'online' ? document.getElementById('regPhone2').value.trim() || null : null,
+            class_type: regMode,
+            al_year: year,
+            institute_id: instituteId
+          }, { onConflict: 'user_id' });
+        }
+
+        showRegBox(
+          false,
+          `<strong>Registration Successful!</strong> Student ID: <code>${studentCode}</code>. Sign in with <strong>${whatsapp}</strong>.`
+        );
+        document.getElementById('regForm').reset();
+        toast('Registered in Supabase!');
+      } catch (err) {
+        const msg = err?.message || 'Registration failed.';
+        showRegBox(true, `<strong>Registration Failed:</strong> ${msg}`);
+        toast(msg);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.handleStudentLogin = async (e) => {
+      e.preventDefault();
+      if (!supabase) return toast('Set SUPABASE_URL and SUPABASE_ANON_KEY in index.html first.');
+      const phone = document.getElementById('loginPhone').value.trim();
+      const password = document.getElementById('loginPass').value;
+      const { error } = await supabase.auth.signInWithPassword({ email: phoneToEmail(phone), password });
+      if (error) return toast(error.message);
+      await refreshSession();
+      window.switchView('student');
+    };
+
+    window.handleAdminLogin = async (e) => {
+      e.preventDefault();
+      if (!supabase) return toast('Set SUPABASE_URL and SUPABASE_ANON_KEY in index.html first.');
+      const email = document.getElementById('adminEmail').value.trim();
+      const password = document.getElementById('adminPass').value;
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) return toast(error.message);
+      await refreshSession();
+      if (currentUserRole !== 'admin') {
+        await supabase.auth.signOut();
+        return toast('This account does not have admin privileges.');
+      }
+      window.switchView('admin');
+    };
+
+    window.logout = async () => {
+      if (supabase) await supabase.auth.signOut();
+      await refreshSession();
+      window.switchView('home');
+      toast('Signed out.');
+    };
+
+    window.setStudentTab = (tab) => { studentTab = tab; renderStudent(); };
+    window.setAdminTab = (tab) => { adminTab = tab; renderAdmin(); };
+
+    async function renderStudent() {
+      const gate = document.getElementById('studentGate');
+      const app = document.getElementById('studentApp');
+      if (!supabase || !currentSession || currentUserRole !== 'student') {
+        gate.classList.remove('hidden');
+        app.classList.add('hidden');
+        return;
+      }
+      gate.classList.add('hidden');
+      app.classList.remove('hidden');
+
+      document.getElementById('studentMeta').innerHTML = `
+        <div class="font-bold text-navy">${currentProfile?.full_name || 'Student'}</div>
+        <div>ID: <code>${currentProfile?.student_code || '-'}</code></div>
+        <div>A/L ${currentProfile?.al_year || ''} • ${(currentProfile?.class_type || '').toUpperCase()}</div>
+      `;
+
+      const el = document.getElementById('studentContent');
+      const uid = currentSession.user.id;
+
+      if (studentTab === 'overview') {
+        const [{ data: access }, { data: payments }, { data: papers }] = await Promise.all([
+          supabase.from('content_access').select('id').eq('student_id', uid),
+          supabase.from('payment_requests').select('id').eq('student_id', uid),
+          supabase.from('written_papers').select('id').eq('student_id', uid),
+        ]);
+        el.innerHTML = `<div class="grid sm:grid-cols-3 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-blue-100"><div class="text-xs text-slate-500">Unlocked Packs</div><div class="text-2xl font-extrabold text-navy mt-1">${access?.length || 0}</div></div>
+          <div class="bg-white p-5 rounded-2xl border border-blue-100"><div class="text-xs text-slate-500">Payment Requests</div><div class="text-2xl font-extrabold text-royal mt-1">${payments?.length || 0}</div></div>
+          <div class="bg-white p-5 rounded-2xl border border-blue-100"><div class="text-xs text-slate-500">Written Papers</div><div class="text-2xl font-extrabold text-navy mt-1">${papers?.length || 0}</div></div>
+        </div>`;
+      } else if (studentTab === 'monthly-pack' || studentTab === 'lesson-pack') {
+        const isMonthly = studentTab === 'monthly-pack';
+        const table = isMonthly ? 'monthly_packages' : 'lesson_packs';
+        const fkCol = isMonthly ? 'monthly_package_id' : 'lesson_pack_id';
+
+        const [{ data: packs }, { data: bank }, { data: access }, { data: payments }] = await Promise.all([
+          supabase.from(table).select('*').eq('is_active', true),
+          supabase.from('site_settings').select('*').limit(1).maybeSingle(),
+          supabase.from('content_access').select(fkCol).eq('student_id', uid),
+          supabase.from('payment_requests').select('*').eq('student_id', uid).order('created_at', { ascending: false })
+        ]);
+        const unlockedIds = new Set((access || []).map(a => a[fkCol]).filter(Boolean));
+
+        el.innerHTML = `
+          <div class="bg-white p-5 rounded-2xl border border-blue-100 text-xs text-navy">
+            <strong>Bank Details:</strong> ${bank?.bank_name || '-'} • ${bank?.account_name || '-'} • A/C: <code>${bank?.account_number || '-'}</code> (${bank?.branch || '-'})
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            ${(packs || []).length ? packs.map(pack => {
+              const isUnlocked = unlockedIds.has(pack.id);
+              const latest = (payments || []).find(p => p[fkCol] === pack.id);
+              return `<div class="bg-white p-5 rounded-2xl border border-blue-100 flex flex-col justify-between gap-3">
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <h4 class="font-bold text-navy">${pack.title}</h4>
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-full ${isUnlocked ? 'bg-emerald-100 text-emerald-800' : latest ? 'bg-amber-100 text-amber-800' : 'bg-blue-50 text-royal'}">
+                      ${isUnlocked ? 'Unlocked' : latest ? latest.status.toUpperCase() : 'Locked'}
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1">${pack.description || ''}</p>
+                  <div class="text-sm font-extrabold text-royal mt-2">LKR ${Number(pack.price_lkr).toLocaleString()}</div>
+                  ${latest?.status === 'rejected' ? `<div class="text-xs text-rose-700 mt-1">Rejected: ${latest.rejection_reason || 'Check receipt'}</div>` : ''}
+                </div>
+                ${isUnlocked ? '<div class="text-xs font-semibold text-emerald-700">✓ Unlocked by Admin</div>' : `
+                  <form onsubmit="submitPayment(event, '${isMonthly ? 'monthly_pack' : 'lesson_pack'}', '${pack.id}')" class="space-y-2 border-t pt-3">
+                    <input name="amount" type="number" required value="${pack.price_lkr}" class="w-full rounded-lg border px-2.5 py-1.5 text-xs" />
+                    <input name="ref" required class="w-full rounded-lg border px-2.5 py-1.5 text-xs" placeholder="Bank Reference / Slip No." />
+                    <input name="file" type="file" accept=".jpg,.jpeg,.png,.pdf" required class="w-full text-xs" />
+                    <button class="w-full btn-grad text-white text-xs font-bold py-2 rounded-lg">Upload Receipt &amp; Submit</button>
+                  </form>`}
+              </div>`;
+            }).join('') : '<div class="bg-white p-5 rounded-2xl text-xs text-slate-500">No packages published yet.</div>'}
+          </div>`;
+      } else if (studentTab === 'tute-pdf') {
+        const { data: pdfs } = await supabase.from('pdf_resources').select('*').order('created_at', { ascending: false });
+        el.innerHTML = `<div class="bg-white p-5 rounded-2xl border border-blue-100 space-y-3">
+          <h3 class="font-bold text-navy">Authorized Tute PDFs</h3>
+          <div class="grid sm:grid-cols-2 gap-3">
+            ${(pdfs || []).length ? pdfs.map(p => `<div class="p-4 rounded-xl bg-ice border border-blue-100 flex items-center justify-between">
+              <div><div class="font-bold text-sm text-navy">${p.title}</div><div class="text-xs text-slate-600">${p.category}</div></div>
+              <button onclick="openSignedFile('tute-pdfs', '${p.storage_path}')" class="px-3 py-1.5 rounded-lg bg-white border text-xs font-semibold text-royal">Open</button>
+            </div>`).join('') : '<p class="text-xs text-slate-500">No authorized PDFs available for your account yet.</p>'}
+          </div>
+        </div>`;
+      } else if (studentTab === 'papers') {
+        const { data: papers } = await supabase.from('written_papers').select('*').eq('student_id', uid).order('created_at', { ascending: false });
+        el.innerHTML = `
+          <form onsubmit="submitPaper(event)" class="bg-white p-5 rounded-2xl border border-blue-100 space-y-3">
+            <h3 class="font-bold text-navy">Submit Written Paper (Private)</h3>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <input id="paperTitle" required class="rounded-xl border px-3 py-2 text-sm" placeholder="Paper Title" />
+              <input id="paperLesson" required class="rounded-xl border px-3 py-2 text-sm" placeholder="Lesson / Unit" />
+            </div>
+            <input id="paperFiles" type="file" accept=".jpg,.jpeg,.png,.pdf" multiple required class="text-xs" />
+            <button class="btn-grad text-white text-sm font-bold px-5 py-2.5 rounded-xl">Upload &amp; Submit</button>
+          </form>
+          <div class="bg-white p-5 rounded-2xl border border-blue-100 space-y-2">
+            <h4 class="font-bold text-navy text-sm">My Submissions</h4>
+            ${(papers || []).length ? papers.map(p => `<div class="p-3 rounded-xl bg-ice text-xs flex justify-between"><span><strong>${p.paper_title}</strong> — ${p.status}</span><span>Marks: ${p.marks ?? 'Pending'} ${p.admin_comments ? '• ' + p.admin_comments : ''}</span></div>`).join('') : '<p class="text-xs text-slate-500">No submissions yet.</p>'}
+          </div>`;
+      } else if (studentTab === 'notifications') {
+        const { data: notifs } = await supabase.from('notifications').select('*').order('created_at', { ascending: false });
+        el.innerHTML = `<div class="bg-white p-6 rounded-2xl border border-blue-100 space-y-2">
+          <h3 class="font-bold text-navy">Notifications</h3>
+          ${(notifs || []).length ? notifs.map(n => `<div class="p-3 rounded-xl bg-ice text-sm"><strong>${n.title}</strong><div class="text-xs text-slate-600">${n.message}</div></div>`).join('') : '<p class="text-xs text-slate-500">No notifications yet.</p>'}
+        </div>`;
+      }
+    }
+
+    window.submitPayment = async (e, kind, packId) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const file = fd.get('file');
+      const uid = currentSession.user.id;
+      const path = `${uid}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+
+      const { error: upErr } = await supabase.storage.from('payment-receipts').upload(path, file);
+      if (upErr) return toast('Receipt upload failed: ' + upErr.message);
+
+      const { error: dbErr } = await supabase.from('payment_requests').insert({
+        student_id: uid,
+        package_kind: kind,
+        monthly_package_id: kind === 'monthly_pack' ? packId : null,
+        lesson_pack_id: kind === 'lesson_pack' ? packId : null,
+        amount_lkr: Number(fd.get('amount')),
+        payment_reference: String(fd.get('ref')),
+        receipt_storage_path: path,
+        status: 'pending'
+      });
+      if (dbErr) return toast(dbErr.message);
+
+      toast('Receipt submitted! Pending admin approval.');
+      renderStudent();
+    };
+
+    window.submitPaper = async (e) => {
+      e.preventDefault();
+      const uid = currentSession.user.id;
+      const files = Array.from(document.getElementById('paperFiles').files || []);
+      const { data: wp, error } = await supabase.from('written_papers').insert({
+        student_id: uid,
+        paper_title: document.getElementById('paperTitle').value.trim(),
+        lesson_ref: document.getElementById('paperLesson').value.trim(),
+        status: 'submitted'
+      }).select().single();
+      if (error) return toast(error.message);
+
+      for (const file of files) {
+        const path = `${uid}/${wp.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+        const { error: upErr } = await supabase.storage.from('written-papers').upload(path, file);
+        if (!upErr) {
+          await supabase.from('written_paper_files').insert({
+            written_paper_id: wp.id,
+            storage_path: path,
+            file_type: file.type || 'file'
+          });
+        }
+      }
+      toast('Written paper uploaded securely.');
+      renderStudent();
+    };
+
+    window.openSignedFile = async (bucket, path) => {
+      const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 120);
+      if (error) return toast('Access denied or file missing: ' + error.message);
+      window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
+    };
+
+    async function renderAdmin() {
+      if (!supabase || !currentSession || currentUserRole !== 'admin') return window.switchView('admin-login');
+      const el = document.getElementById('adminContent');
+
+      if (adminTab === 'students') {
+        const { data: students } = await supabase.from('student_profiles').select('*').order('created_at', { ascending: false });
+        el.innerHTML = `<div class="bg-white p-5 rounded-2xl border border-blue-100 overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead><tr class="border-b text-navy"><th class="py-2">Code</th><th>Name</th><th>WhatsApp</th><th>Type</th><th>Year</th></tr></thead>
+            <tbody>${(students || []).map(s => `<tr class="border-b"><td class="py-2"><code>${s.student_code}</code></td><td>${s.full_name}</td><td>${s.whatsapp_number}</td><td>${s.class_type}</td><td>${s.al_year}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>`;
+      } else if (adminTab === 'payments') {
+        const { data: payments } = await supabase.from('payment_requests').select('*').order('created_at', { ascending: false });
+        el.innerHTML = `<div class="space-y-3">${(payments || []).length ? payments.map(p => `
+          <div class="bg-white p-4 rounded-2xl border border-blue-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div>
+              <strong>LKR ${p.amount_lkr}</strong> • Ref: <code>${p.payment_reference}</code> • Status: <strong>${p.status.toUpperCase()}</strong>
+              <button onclick="openSignedFile('payment-receipts', '${p.receipt_storage_path}')" class="ml-2 underline text-royal">View Receipt</button>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="decidePayment('${p.id}','approved','${p.student_id}','${p.package_kind}','${p.monthly_package_id || ''}','${p.lesson_pack_id || ''}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">Approve &amp; Unlock</button>
+              <button onclick="decidePayment('${p.id}','rejected','${p.student_id}','${p.package_kind}','','')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold">Reject</button>
+            </div>
+          </div>`).join('') : '<div class="bg-white p-5 rounded-2xl text-xs text-slate-500">No payment requests yet.</div>'}</div>`;
+      } else if (adminTab === 'papers') {
+        const { data: papers } = await supabase.from('written_papers').select('*, written_paper_files(storage_path)').order('created_at', { ascending: false });
+        el.innerHTML = `<div class="space-y-3">${(papers || []).length ? papers.map(p => `
+          <div class="bg-white p-4 rounded-2xl border border-blue-100 text-xs space-y-2">
+            <div><strong>${p.paper_title}</strong> (${p.lesson_ref || '-'}) • Status: ${p.status}</div>
+            <div class="flex flex-wrap gap-2">${(p.written_paper_files || []).map((f, i) => `<button onclick="openSignedFile('written-papers','${f.storage_path}')" class="underline text-royal">File ${i + 1}</button>`).join('')}</div>
+            <div class="flex flex-wrap gap-2">
+              <input id="m-${p.id}" placeholder="Marks" value="${p.marks ?? ''}" class="border rounded px-2 py-1 w-24" />
+              <input id="c-${p.id}" placeholder="Comments" value="${p.admin_comments ?? ''}" class="border rounded px-2 py-1 flex-1" />
+              <button onclick="markPaper('${p.id}')" class="btn-grad text-white px-3 py-1.5 rounded-lg font-bold">Save Marks</button>
+            </div>
+          </div>`).join('') : '<div class="bg-white p-5 rounded-2xl text-xs text-slate-500">No written papers yet.</div>'}</div>`;
+      } else if (adminTab === 'notify') {
+        el.innerHTML = `<form onsubmit="sendNotice(event)" class="bg-white p-5 rounded-2xl border border-blue-100 space-y-3 max-w-xl">
+          <h3 class="font-bold text-navy text-sm">Send Broadcast Notification</h3>
+          <input id="nTitle" required class="w-full border rounded-xl px-3 py-2 text-sm" placeholder="Title" />
+          <textarea id="nMsg" required class="w-full border rounded-xl px-3 py-2 text-sm" placeholder="Message (English / සිංහල)"></textarea>
+          <button class="btn-grad text-white text-sm font-bold px-4 py-2 rounded-xl">Send</button>
+        </form>`;
+      }
+    }
+
+    window.decidePayment = async (id, status, studentId, kind, monthlyId, lessonId) => {
+      const reason = status === 'rejected' ? (prompt('Rejection reason:') || 'Invalid receipt') : null;
+      const { error } = await supabase.from('payment_requests').update({
+        status,
+        rejection_reason: reason,
+        reviewed_by: currentSession.user.id,
+        reviewed_at: new Date().toISOString()
+      }).eq('id', id);
+      if (error) return toast(error.message);
+
+      if (status === 'approved') {
+        await supabase.from('content_access').upsert({
+          student_id: studentId,
+          package_kind: kind,
+          monthly_package_id: monthlyId || null,
+          lesson_pack_id: lessonId || null,
+          granted_by: currentSession.user.id
+        });
+      }
+      toast(`Payment ${status}.`);
+      renderAdmin();
+    };
+
+    window.markPaper = async (id) => {
+      const marks = document.getElementById('m-' + id).value;
+      const comments = document.getElementById('c-' + id).value;
+      const { error } = await supabase.from('written_papers').update({
+        marks: marks === '' ? null : Number(marks),
+        admin_comments: comments,
+        status: 'marked'
+      }).eq('id', id);
+      if (error) return toast(error.message);
+      toast('Marks saved.');
+      renderAdmin();
+    };
+
+    window.sendNotice = async (e) => {
+      e.preventDefault();
+      const { error } = await supabase.from('notifications').insert({
+        user_id: null,
+        title: document.getElementById('nTitle').value.trim(),
+        message: document.getElementById('nMsg').value.trim()
+      });
+      if (error) return toast(error.message);
+      toast('Announcement sent.');
+      e.target.reset();
+    };
+
+    refreshSession();
+  </script>
+</body>
+</html>
